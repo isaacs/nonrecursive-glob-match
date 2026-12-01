@@ -3,6 +3,10 @@
   "description": "a single-path-portion glob matcher not subject to recursive backtracking ReDoS",
   "version": "1.1.0",
   "license": "BlueOak-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/isaacs/nonrecursive-glob-match.git"
+  },
   "files": [
     "dist",
     "src"
