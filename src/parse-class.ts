@@ -19,8 +19,7 @@ const posixClasses: { [k: string]: [e: string, n?: boolean] } = {
   '[:xdigit:]': ['A-Fa-f0-9'],
 }
 
-// only need to escape a few things inside of brace expressions
-// escapes: [ \ ] ^ -
+// Escape literal class members before assembling the RegExp.
 const braceEscape = (s: string) => s.replace(/[[\]\\^-]/g, '\\$&')
 
 export type ParseClassResult = [re: RegExp, consumed: number]
@@ -48,11 +47,10 @@ export const parseClass = (
     return [...n].length === 1 ? n : c
   }
   const pos = position
-  /* c8 ignore start */
+  // ubq: not measured: the only caller calls it at a `[`
   if (glob.charAt(pos) !== '[') {
     throw new Error('not in a brace expression')
   }
-  /* c8 ignore stop */
   const ranges: string[] = []
   const negs: string[] = []
 
