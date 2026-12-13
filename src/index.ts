@@ -36,7 +36,10 @@ export type Item =
 // extglob syntax tokens become literals if they are not part of a
 // closed extglob
 export type Token =
-  Item | { t: 'open'; type: string } | { t: 'bar' } | { t: 'close' }
+  | Item
+  | { t: 'open'; type: string }
+  | { t: 'bar' }
+  | { t: 'close' }
 
 // state machine nodes
 export type NegNode = { t: 'neg'; id: number; sub: Node; next: Node }
@@ -139,11 +142,15 @@ const tokenize = (
       continue
     }
     toks.push(
-      !noext && c === '|' ? { t: 'bar' }
-      : !noext && c === ')' ? { t: 'close' }
-      : c === '*' ? { t: 'star' }
-      : c === '?' ? { t: 'any' }
-      : lit(c),
+      !noext && c === '|'
+        ? { t: 'bar' }
+        : !noext && c === ')'
+          ? { t: 'close' }
+          : c === '*'
+            ? { t: 'star' }
+            : c === '?'
+              ? { t: 'any' }
+              : lit(c),
     )
     i += c.length
   }
@@ -213,9 +220,9 @@ const normalize = (items: Item[], form: Form): Item[] => {
     }
     flush()
     out.push(
-      it.t === 'ext' ?
-        { ...it, alts: it.alts.map(a => normalize(a, form)) }
-      : it,
+      it.t === 'ext'
+        ? { ...it, alts: it.alts.map(a => normalize(a, form)) }
+        : it,
     )
   }
   flush()
@@ -582,9 +589,9 @@ class Dfa {
     if (found) return found
     // the dotfile start is not in the cache, so it is never shared
     const n =
-      d === this.#dotStart ?
-        this.#intern(this.#dotSim.step(d.state, c, 0, true))
-      : this.#intern(this.#sim.step(d.state, c, 1, true))
+      d === this.#dotStart
+        ? this.#intern(this.#dotSim.step(d.state, c, 0, true))
+        : this.#intern(this.#sim.step(d.state, c, 1, true))
     if (code < 128) {
       if (!d.ascii) {
         d.ascii = new Array(128)
@@ -681,12 +688,13 @@ const itemLengths = (it: Item): [min: number, max: number] => {
   const max = Math.max(...alts.map(a => a[1]))
   // a loop of alternatives that only match the empty string is empty
   const loop = max === 0 ? 0 : Infinity
-  return (
-    it.type === '@' ? [min, max]
-    : it.type === '?' ? [0, max]
-    : it.type === '*' ? [0, loop]
-    : [min, loop]
-  )
+  return it.type === '@'
+    ? [min, max]
+    : it.type === '?'
+      ? [0, max]
+      : it.type === '*'
+        ? [0, loop]
+        : [min, loop]
 }
 
 // true if the chars from `start` match the literals
@@ -783,9 +791,11 @@ export class Matcher {
       this.#literalFold = nocase
     } else {
       const lit = (it: Item): Lit | undefined =>
-        it.t !== 'lit' ? undefined
-        : nocase ? { ch: it.ch, re: foldRe(it.ch) }
-        : { ch: it.ch }
+        it.t !== 'lit'
+          ? undefined
+          : nocase
+            ? { ch: it.ch, re: foldRe(it.ch) }
+            : { ch: it.ch }
       for (const it of items!) {
         const l = lit(it)
         if (!l) break
@@ -845,8 +855,8 @@ export class Matcher {
   // If it is not given, it is only found if a step needs it.
   #test(s: string, chars?: ArrayLike<string>): boolean {
     if (this.#literal !== undefined) {
-      return this.#literalFold ?
-          (this.#literalRe ??= newFoldRe(this.#literal)).test(s)
+      return this.#literalFold
+        ? (this.#literalRe ??= newFoldRe(this.#literal)).test(s)
         : s === this.#literal
     }
     // the length check means that the prefix and suffix do not

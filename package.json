@@ -10,13 +10,13 @@
   "devDependencies": {
     "@types/node": "^26.6.6",
     "esbuild": "^0.28.2",
-    "prettier": "^3.9.10",
+    "oxfmt": "^0.82.0",
     "tshy": "^4.1.4",
     "typedoc": "^0.28.20",
     "ubqtest": "^1.0.0"
   },
   "scripts": {
-    "format": "prettier --write .",
+    "format": "oxfmt",
     "test": "ubq",
     "snap": "ubq --update",
     "typedoc": "typedoc",

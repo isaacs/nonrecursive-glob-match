@@ -149,9 +149,11 @@ export const parseClass = (
   const snegs = '[' + (negate ? '' : '^') + negs.join('') + ']'
   const comb =
     '^' +
-    (ranges.length && negs.length ? '(' + sranges + '|' + snegs + ')'
-    : ranges.length ? sranges
-    : snegs)
+    (ranges.length && negs.length
+      ? '(' + sranges + '|' + snegs + ')'
+      : ranges.length
+        ? sranges
+        : snegs)
 
   return [new RegExp(comb, nocase ? 'iu' : 'u'), endPos - pos]
 }

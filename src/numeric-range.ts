@@ -2,9 +2,9 @@ import type { Item } from './index.js'
 
 // One digit, or a class of digits from a to b.
 const digit = (a: number, b: number): Item =>
-  a === b ?
-    { t: 'lit', ch: String(a) }
-  : { t: 'class', re: new RegExp(`^[${a}-${b}]$`) }
+  a === b
+    ? { t: 'lit', ch: String(a) }
+    : { t: 'class', re: new RegExp(`^[${a}-${b}]$`) }
 
 const prefix = (d: number, alts: Item[][]) =>
   alts.map(s => [digit(d, d), ...s])
