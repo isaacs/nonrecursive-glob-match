@@ -20,12 +20,9 @@
     "test": "ubq",
     "snap": "ubq --update",
     "typedoc": "typedoc",
-    "pretest": "npm run prepare",
-    "presnap": "npm run prepare",
     "prepare": "tshy && bash scripts/build.sh",
     "preversion": "npm test",
-    "postversion": "npm publish",
-    "prepublishOnly": "git push origin --follow-tags"
+    "postversion": "git push origin --follow-tags"
   },
   "type": "module",
   "tshy": {
