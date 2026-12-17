@@ -163,13 +163,19 @@ long as it _doesn't_ match one of the supplied patterns. This is
 where it gets complicated, and past attempts have run into
 problems.
 
-We handle this by starting a "Run" that technically does recurse,
-and thus can push the performance out from `O(n * m)` to
-`O(n * m * r)` where `n` is the string length, `m` is the pattern
-length, and `r` is the number of negative extglob portions it
-contains. In practice, this is limited by the pattern length, and
-still doesn't allow ReDOS-style explosive recursive backtracking,
-so this is fine.
+We handle this by starting a "Run" that technically does recurse.
+A run holds the state of the negated sub-pattern, so a negation,
+and especially a nested one, can have a great many distinct runs
+at once. There is no ReDoS-style explosive backtracking, but the
+cost of a match is no longer `O(n * m)`, where `n` is the string
+length and `m` is the pattern length.
+
+So the work of one `test()` call is limited to 16 steps for each
+char of the string and node of the pattern, and at most about 4
+million steps in all. Normal patterns take about one step for each
+char and node, or much less, since the states that a pattern
+reaches are cached. If a match would take more than that, `test()`
+throws a `RangeError`.
 
 ## Unicode Normalization
 

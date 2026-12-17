@@ -333,8 +333,24 @@ class State {
   }
 }
 
+// The steps of the simulation in one test() call, and the most that
+// it may take. Nested negations can make the number of distinct runs
+// grow very fast, so without a limit, a short pattern could take
+// minutes and GBs for one short string. Normal patterns take about 1
+// step for each char and node.
+let work = 0
+let maxWork = 0
+const WORK_PER_CHAR_NODE = 16
+const MAX_WORK = 1 << 22
+const tick = (n = 1) => {
+  if ((work += n) > maxWork) {
+    throw new RangeError('pattern is too complex to match')
+  }
+}
+
 // true if the two states hold the same threads
 const sameState = (a: State, b: State): boolean => {
+  tick()
   if (a.ids.length !== b.ids.length) return false
   if (a.runs.length !== b.runs.length) return false
   if (a.ids.some((id, i) => id !== b.ids[i])) return false
@@ -379,6 +395,7 @@ class Sim {
 
   // sort the ids of a state, once it has all of its threads
   done(state: State) {
+    tick(state.threads.length + 1)
     state.ids = state.threads.map(n => n.id).sort((a, b) => a - b)
     if (state.match) state.ids.unshift(MATCH.id)
     return state
@@ -409,6 +426,7 @@ class Sim {
   }
 
   add(state: State, node: Node, i: number, top: boolean): void {
+    tick()
     switch (node.t) {
       case 'split':
         if (!this.#visit(state, node)) return
@@ -495,6 +513,9 @@ class Sim {
 // A canonical key for the threads in a state. States with the same
 // key hold the same threads, so they match the same strings.
 const stateKey = (state: State): string => {
+  // runs can share a nested state, so the key can be much longer than
+  // the steps that made the state
+  tick(state.ids.length + 1)
   const ids = state.ids.join()
   if (!state.runs.length) return ids
   const runs = state.runs.map(r => `${r.neg.id}(${stateKey(r.state)})`)
@@ -921,6 +942,11 @@ export class Matcher {
       return testLinear(this.#linear, chars, prefix, end)
     }
     chars ??= codePoints(s)
+    work = 0
+    maxWork = Math.min(
+      WORK_PER_CHAR_NODE * (chars.length + 1) * this.#size,
+      MAX_WORK,
+    )
     if (s === '.' || s === '..') {
       this.#marks ??= marks(this.#size)
       const sim = (this.#dotsSim ??= new Sim(true, false, this.#marks))
