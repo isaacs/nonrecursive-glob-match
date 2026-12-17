@@ -635,6 +635,10 @@ const testLinear = (
   start: number,
   end: number,
 ) => {
+  // After the last star, each node matches one char at the end, so
+  // there is only one place to try them.
+  let lastStar = nodes.length - 1
+  while (lastStar >= 0 && nodes[lastStar]!.t !== 'star') lastStar--
   let ni = 0
   let ci = start
   let starNi = -1
@@ -642,6 +646,13 @@ const testLinear = (
   while (ci < end) {
     const n = nodes[ni]
     if (n?.t === 'star') {
+      if (ni === lastStar) {
+        const at = end - (nodes.length - ++ni)
+        if (at < ci) return false
+        ci = at
+        starNi = -1
+        continue
+      }
       starNi = ni++
       starCi = ci
       continue
