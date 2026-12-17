@@ -68,6 +68,8 @@ const cases: [p: string, s: string, o: MatcherOptions, match: boolean][] =
     ['⑴', '1', { normalize: 'NFKC' }, false],
     ['[＊]', '*', { normalize: 'NFKC' }, true],
     ['[＼]', '\\', { normalize: 'NFKC' }, true],
+    ['[＾]', '^', { normalize: 'NFKC' }, true],
+    ['[＾]', 'a', { normalize: 'NFKC' }, false],
     // full-width solidus is not a path separator
     ['／', '／', { normalize: 'NFKC' }, true],
     ['*', 'a／b', { normalize: 'NFKC' }, true],

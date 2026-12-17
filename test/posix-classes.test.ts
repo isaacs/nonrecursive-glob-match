@@ -25,3 +25,17 @@ describe('[:punct:]', () => {
   }
   test('space', () => assert.equal(m.test(' '), false))
 })
+
+test('literal carets in character classes', () => {
+  const caret = new Matcher('[\\^]')
+  assert.equal(caret.test('^'), true)
+  assert.equal(caret.test('b'), false)
+
+  const afterRange = new Matcher('[z-a^]')
+  assert.equal(afterRange.test('^'), true)
+  assert.equal(afterRange.test('b'), false)
+
+  const range = new Matcher('[\\^-b]')
+  assert.equal(range.test('b'), true)
+  assert.equal(range.test('c'), false)
+})

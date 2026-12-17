@@ -19,9 +19,8 @@ const posixClasses: { [k: string]: [e: string, n?: boolean] } = {
   '[:xdigit:]': ['A-Fa-f0-9'],
 }
 
-// only need to escape a few things inside of brace expressions
-// escapes: [ \ ] -
-const braceEscape = (s: string) => s.replace(/[[\]\\-]/g, '\\$&')
+// Escape literal class members before assembling the RegExp.
+const braceEscape = (s: string) => s.replace(/[[\]\\^-]/g, '\\$&')
 
 export type ParseClassResult = [re: RegExp, consumed: number]
 
