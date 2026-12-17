@@ -20,13 +20,17 @@
     "/.github",
     "/dist",
     "/.env",
-    "/ubq-snapshots",
+    "/tap-snapshots",
     "/.nyc_output",
     "/coverage",
     "/benchmark",
+    "/.tap",
     "/test/fixture",
     "/test/fixtures",
     "/.tshy",
-    "/docs"
+    "/docs",
+    "/.ubq",
+    "/.oxlint.json",
+    "/ubq-snapshots"
   ]
 }
