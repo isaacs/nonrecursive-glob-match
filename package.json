@@ -50,5 +50,6 @@
   "module": "./dist/esm/index.js",
   "allowScripts": {
     "esbuild@0.28.2": true
-  }
+  },
+  "repository": "https://github.com/isaacs/nonrecursive-glob-match"
 }
