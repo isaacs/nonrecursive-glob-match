@@ -11,12 +11,20 @@ const prefix = (d: number, alts: Item[][]) =>
 
 // The digit strings from a to b, which have the same length.
 const fixed = (a: string, b: string): Item[][] => {
+  // Take off the equal leading digits in one step. Then the depth of
+  // the recursion is at most the number of digits in b without its
+  // leading zeros, however long the padding is.
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  if (i) {
+    const head = Array.from(a.slice(0, i), d => digit(+d, +d))
+    return fixed(a.slice(i), b.slice(i)).map(s => [...head, ...s])
+  }
   if (!a) return [[]]
   let lo = +a[0]!
   let hi = +b[0]!
   const ra = a.slice(1)
   const rb = b.slice(1)
-  if (lo === hi) return prefix(lo, fixed(ra, rb))
   const zeros = '0'.repeat(ra.length)
   const nines = '9'.repeat(ra.length)
   const out: Item[][] = []

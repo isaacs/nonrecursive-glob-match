@@ -91,3 +91,21 @@ test('an open mark, or no rangeMark, is a literal', () => {
   assert.equal(new Matcher(open, { rangeMark: M }).test(open), true)
   assert.equal(new Matcher(`${M}1..3${M}`).test('2'), false) // no rangeMark
 })
+
+test('long zero padding does not overflow the stack', () => {
+  const z = '0'.repeat(20_000)
+  const m = range(`${z}1000`, `${z}9999`)
+  assert.equal(m.test(`${z}1000`), true)
+  assert.equal(m.test(`${z}5678`), true)
+  assert.equal(m.test(`${z}0999`), false)
+  assert.equal(m.test('5678'), false)
+  const n = range(`-${z}12`, `${z}3`)
+  assert.equal(n.test(`-${z}12`), true)
+  assert.equal(n.test(`00${z}3`), true)
+  assert.equal(n.test(`0${z}3`), false)
+  assert.equal(n.test(`-${z}13`), false)
+  const w = range(`${z}1`, '9007199254740991')
+  assert.equal(w.test(`${z}1`), true)
+  assert.equal(w.test(`${z.slice(15)}9007199254740991`), true)
+  assert.equal(w.test(`${z.slice(15)}9007199254740992`), false)
+})
