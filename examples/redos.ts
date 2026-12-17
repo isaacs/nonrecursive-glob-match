@@ -1,4 +1,4 @@
-import { Matcher } from '../dist/esm/index.js'
+import { Matcher } from '../src/index.js'
 import { equal } from 'node:assert'
 import { writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
