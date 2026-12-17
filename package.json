@@ -13,7 +13,7 @@
     "oxfmt": "^0.82.0",
     "tshy": "^4.1.4",
     "typedoc": "^0.28.20",
-    "ubqtest": "^1.0.0"
+    "ubqtest": "^1.9.0"
   },
   "scripts": {
     "format": "oxfmt",
