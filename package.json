@@ -31,6 +31,7 @@
   },
   "type": "module",
   "tshy": {
+    "moduleSync": true,
     "selfLink": false,
     "exports": {
       "./package.json": "./package.json",
@@ -43,6 +44,10 @@
   "exports": {
     "./package.json": "./package.json",
     "./raw": {
+      "module-sync": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
       "import": {
         "types": "./dist/esm/index.d.ts",
         "default": "./dist/esm/index.js"
@@ -53,6 +58,10 @@
       }
     },
     ".": {
+      "module-sync": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.min.js"
+      },
       "import": {
         "types": "./dist/esm/index.d.ts",
         "default": "./dist/esm/index.min.js"
