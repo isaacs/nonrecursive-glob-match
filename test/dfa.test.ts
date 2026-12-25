@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { assert, test } from 'ubqtest'
 import { Matcher } from '../src/index.js'
 
@@ -43,3 +44,50 @@ test('non-ASCII chars', () => {
   assert.equal(m.test('é😀é'), true)
   assert.equal(m.test('é😀'), false)
 })
+
+// GHSA-69rp-mmxg-f33g: a new char that leads to a known state is kept
+// too, so the cache must also be cleared when no new state is made.
+// If one pattern kept each of these chars, the heap would be
+// exhausted before the loop ends.
+test(
+  'many chars that lead to known states are not all kept',
+  { timeout: 30_000 },
+  () => {
+    const index = new URL('../src/index.ts', import.meta.url).href
+    // The source imports its files with a `.js` name, so the hook
+    // gives the `.ts` file when node finds no `.js` file.
+    const script = `
+    import { registerHooks } from 'node:module'
+    registerHooks({
+      resolve: (spec, context, next) => {
+        try {
+          return next(spec, context)
+        } catch (er) {
+          if (!spec.endsWith('.js')) throw er
+          return next(spec.slice(0, -3) + '.ts', context)
+        }
+      },
+    })
+    const { Matcher } = await import(${JSON.stringify(index)})
+    const m = new Matcher('@(*.txt|*.json)')
+    let s = ''
+    for (let cp = 0x80; cp <= 0x10ffff; cp++) {
+      if (cp === 0xd800) cp = 0xe000
+      s += String.fromCodePoint(cp)
+      if (s.length < 100) continue
+      if (!m.test(s + '.txt') || m.test(s + '.md')) {
+        throw new Error('wrong result')
+      }
+      s = ''
+    }
+    console.log('ok')
+  `
+    const res = spawnSync(
+      process.execPath,
+      ['--max-old-space-size=32', '--input-type=module', '-e', script],
+      { encoding: 'utf8' },
+    )
+    assert.equal(res.stdout.trim(), 'ok', 'process survives')
+    assert.equal(res.status, 0, 'exit code 0')
+  },
+)

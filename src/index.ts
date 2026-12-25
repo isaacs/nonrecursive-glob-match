@@ -573,10 +573,12 @@ class Dfa {
   }
 
   #intern(state: State): DState {
+    // Checked before the lookup, because a new char that leads to a
+    // known state also adds to the size.
+    if (this.#size > DFA_BUDGET) this.#clear()
     const key = stateKey(state)
     const found = this.#states.get(key)
     if (found) return found
-    if (this.#size > DFA_BUDGET) this.#clear()
     const d = this.#make(state)
     this.#states.set(key, d)
     this.#size += key.length + 1
