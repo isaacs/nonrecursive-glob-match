@@ -35,3 +35,26 @@ test('a matcher still works after it throws', () => {
   assert.equal(m.test('a'), true)
   assert.equal(m.test(''), true)
 })
+
+// GHSA-5prq-qm3m-j776: many negations, each with many distinct
+// runs. The work to tell the runs apart is in the limit.
+const wide = (negs: number, body: number) =>
+  `*@(${Array.from({ length: negs }, () => `!(${'?'.repeat(body)})`).join('|')})`
+
+for (const [negs, body, n] of [
+  [1000, 20, 40],
+  [2000, 10, 20],
+] as const) {
+  test(`${negs} negations, body ${body}, ${n} chars`, () => {
+    const m = new Matcher(wide(negs, body))
+    const start = performance.now()
+    for (let i = 0; i < 2; i++) {
+      try {
+        m.test('a'.repeat(n))
+      } catch (er) {
+        assert(er instanceof RangeError)
+      }
+    }
+    assert(performance.now() - start < 1000)
+  })
+}
