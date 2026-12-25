@@ -47,14 +47,6 @@ for (const [negs, body, n] of [
 ] as const) {
   test(`${negs} negations, body ${body}, ${n} chars`, () => {
     const m = new Matcher(wide(negs, body))
-    const start = performance.now()
-    for (let i = 0; i < 2; i++) {
-      try {
-        m.test('a'.repeat(n))
-      } catch (er) {
-        assert(er instanceof RangeError)
-      }
-    }
-    assert(performance.now() - start < 1000)
+    assert.throws(() => m.test('a'.repeat(n)), RangeError)
   })
 }
