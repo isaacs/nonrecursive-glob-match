@@ -39,3 +39,30 @@ test('literal carets in character classes', () => {
   assert.equal(range.test('b'), true)
   assert.equal(range.test('c'), false)
 })
+
+describe('class that cannot match, in an extglob', () => {
+  const cases: [glob: string, match: string[], noMatch: string[]][] = [
+    ['@(a|[b-a])', ['a'], ['b', '[b-a]']],
+    ['@([b-a]|a)', ['a'], ['b', '[b-a]']],
+    ['x@(a|[b-a]).js', ['xa.js'], ['xb.js', 'x.js']],
+    ['a?([b-a])', ['a'], ['ab']],
+    ['a*([b-a])', ['a'], ['ab']],
+    ['!([b-a])', ['a', 'b'], []],
+    ['@(a|[a-[:alpha:]b])', ['a'], ['b']],
+    // negated, it matches any character
+    ['[!b-a]', ['a', 'x'], ['', 'ab']],
+    ['@(a|[!b-a])', ['a', 'x'], ['ab']],
+    ['!([!b-a])', ['ab'], ['a', 'x']],
+    // outside of an alternative, nothing can match
+    ['a[b-a]', [], ['a', 'ab', 'a[b-a]']],
+    ['[b-a]a', [], ['a', 'ba']],
+    ['[a-[:alpha:]b]', [], ['a', 'b']],
+  ]
+  for (const [glob, match, noMatch] of cases) {
+    test(glob, () => {
+      const m = new Matcher(glob)
+      for (const s of match) assert.equal(m.test(s), true, s)
+      for (const s of noMatch) assert.equal(m.test(s), false, s)
+    })
+  }
+})
