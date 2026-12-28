@@ -27,14 +27,17 @@ export type ParseClassResult = [re: RegExp, consumed: number]
 export type Form = 'NFC' | 'NFD' | 'NFKC' | 'NFKD'
 
 const noMatch = /$./
+// a negated class with nothing in it matches any character
+const anyChar = /^./su
 
 // Takes a glob string at a posix brace expression. Returns a RegExp
 // that tests one character, and the number of glob chars consumed.
 // If the class is not closed, consumed is 0, and the `[` must be
 // treated as a literal character.
 // Out of order ranges are removed. If nothing is left, the RegExp
-// is `/$./`, and the rest of the glob is consumed, so that the
-// whole glob cannot match.
+// is `/$./`, or matches any character if the class is negated. Only
+// the class is consumed, because another alternative of an extglob
+// can still match.
 export const parseClass = (
   glob: string,
   position: number,
@@ -60,6 +63,7 @@ export const parseClass = (
   let negate = false
   let endPos = pos
   let rangeStart = ''
+  let invalid = false
   WHILE: while (i < glob.length) {
     const c = String.fromCodePoint(glob.codePointAt(i)!)
     if ((c === '!' || c === '^') && i === pos + 1) {
@@ -88,7 +92,7 @@ export const parseClass = (
         if (glob.startsWith(cls, i)) {
           // invalid, [a-[] is fine, but not [a-[:alpha]]
           if (rangeStart) {
-            return [noMatch, glob.length - pos]
+            invalid = true
           }
           i += cls.length
           if (neg) negs.push(unip)
@@ -139,9 +143,9 @@ export const parseClass = (
   }
 
   // if we got no ranges and no negates, then we have a range that
-  // cannot possibly match anything, and that poisons the whole glob
-  if (!ranges.length && !negs.length) {
-    return [noMatch, glob.length - pos]
+  // cannot possibly match anything, or anything at all if negated
+  if (invalid || (!ranges.length && !negs.length)) {
+    return [negate && !invalid ? anyChar : noMatch, endPos - pos]
   }
 
   const sranges = '[' + (negate ? '^' : '') + ranges.join('') + ']'

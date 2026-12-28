@@ -486,8 +486,9 @@ start -> 1
 `
 
 exports[`"[a-0][a-Ā]" 1`] = `
-start -> 1
-1: /$./ -> match
+start -> 2
+2: /$./ -> 1
+1: /^[a-Ā]/u -> match
 `
 
 exports[`"[a-b-c]" 1`] = `
@@ -558,8 +559,9 @@ start -> 1
 `
 
 exports[`"[z-a]*" 1`] = `
-start -> 1
-1: /$./ -> match
+start -> 2
+2: /$./ -> 1
+1: * -> match
 `
 
 exports[`"[z-af]*" 1`] = `
