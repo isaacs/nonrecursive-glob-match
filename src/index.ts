@@ -1,5 +1,5 @@
 import { numericRange } from './numeric-range.js'
-import { type Form, parseClass } from './parse-class.js'
+import { type Form, parseClass, startsPosixClass } from './parse-class.js'
 
 export type { Form }
 
@@ -103,6 +103,7 @@ const tokenize = (
   mark?: string,
 ) => {
   const toks: Token[] = []
+  let unclosed = false
   for (let i = 0; i < p.length;) {
     const c = String.fromCodePoint(p.codePointAt(i)!)
     if (mark) {
@@ -128,13 +129,18 @@ const tokenize = (
       i += 1 + ch.length
       continue
     }
-    if (c === '[') {
+    // After one `[` is not closed, a later `[` is closed only if it
+    // starts a posix class name, because the scan for the `]` reads
+    // each name as one piece. Do not scan to the end again for the
+    // others.
+    if (c === '[' && (!unclosed || startsPosixClass(p, i))) {
       const [re, consumed] = parseClass(p, i, nocase, form)
       if (consumed) {
         toks.push({ t: 'class', re })
         i += consumed
         continue
       }
+      unclosed = true
     }
     if (!noext && extTypes.includes(c) && p[i + 1] === '(') {
       toks.push({ t: 'open', type: c })

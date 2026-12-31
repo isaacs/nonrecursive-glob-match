@@ -29,3 +29,20 @@ test('a long chain after the last star is tried once', () => {
   assert.equal(m.test('a'.repeat(2 * n)), false)
   assert.equal(m.test('a'.repeat(n) + 'a'.repeat(n) + 'bc'), true)
 })
+
+test('a long run of unclosed [ is scanned once', () => {
+  const n = 100_000
+  const m = new Matcher('*' + '['.repeat(n))
+  assert.equal(m.test('x' + '['.repeat(n)), true)
+  assert.equal(m.test('x' + '['.repeat(n - 1)), false)
+})
+
+// from the second `[`, the `]` of the posix class name closes a class
+// of the chars `:`, `a`, `l`, `p`, and `h`
+test('a posix class name after an unclosed [ is a class', () => {
+  const m = new Matcher('*[[:alpha:]')
+  assert.equal(m.test('[a'), true)
+  assert.equal(m.test('[:'), true)
+  assert.equal(m.test('[b'), false)
+  assert.equal(m.test('[[:alpha:]'), false)
+})

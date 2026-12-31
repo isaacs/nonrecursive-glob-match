@@ -19,6 +19,10 @@ const posixClasses: { [k: string]: [e: string, n?: boolean] } = {
   '[:xdigit:]': ['A-Fa-f0-9'],
 }
 
+// true if a posix class name, like `[:alpha:]`, starts at position
+export const startsPosixClass = (glob: string, position: number) =>
+  Object.keys(posixClasses).some(cls => glob.startsWith(cls, position))
+
 // Escape literal class members before assembling the RegExp.
 const braceEscape = (s: string) => s.replace(/[[\]\\^-]/g, '\\$&')
 
