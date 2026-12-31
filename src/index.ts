@@ -855,8 +855,9 @@ export class Matcher {
       for (let j = items!.length - 1; j >= 0; j--) {
         const l = lit(items![j]!)
         if (!l) break
-        this.#suffix.unshift(l)
+        this.#suffix.push(l)
       }
+      this.#suffix.reverse()
       this.#affix = !!(this.#prefix.length || this.#suffix.length)
       if (!nocase) {
         this.#prefixStr = this.#prefix.map(l => l.ch).join('')

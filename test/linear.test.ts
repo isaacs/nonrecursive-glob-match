@@ -46,3 +46,10 @@ test('a posix class name after an unclosed [ is a class', () => {
   assert.equal(m.test('[b'), false)
   assert.equal(m.test('[[:alpha:]'), false)
 })
+
+test('a long literal suffix is collected once', () => {
+  const n = 1_000_000
+  const m = new Matcher('*' + 'a'.repeat(n) + 'b')
+  assert.equal(m.test('x' + 'a'.repeat(n) + 'b'), true)
+  assert.equal(m.test('x' + 'a'.repeat(n) + 'c'), false)
+})
